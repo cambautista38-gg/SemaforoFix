@@ -12,7 +12,7 @@ MYMOD(net.copamor.semaforosfix, SemaforosFix, 1.0, user)
 
 // ---------------- Ajustes (cambialos y recompila) ----------------
 static const float LIGHT_SIZE   = 2.0f;    // tamano del brillo (mas grande = numero mayor)
-static const float LIGHT_FAR    = 120.0f;  // a que distancia se ve el brillo (metros)
+static const float LIGHT_FAR    = 90.0f;   // solo se dibujan semaforos a menos de esta distancia del jugador (metros)
 // Faroles de la calle (de noche)
 static const int   LAMPS_ENABLE        = 0;      // 1 = mejorar faroles, 0 = no tocar faroles
 static const float LAMP_GLOW_SIZE      = 2.4f;   // brillo extra alrededor de la luz (mas grande = numero mayor)
@@ -197,6 +197,16 @@ static void DisplayActualLight_hook(void* ent)
     const ModelDef* md = nullptr;
     for (auto& m : MODELS) if (m.id == (int)mid) { md = &m; break; }
     if (!md) return;
+
+    // No gastar "espacios" de brillos con semaforos lejanos (si no, se apagan las luces del 2dfx desde el Hidra)
+    {
+        float fr[12]; GetFrame(ent, fr);
+        if (FindPlayerCoors) {
+            CVec3 pl = FindPlayerCoors(-1);
+            float dx = pl.x - fr[9], dy = pl.y - fr[10], dz = pl.z - fr[11];
+            if (dx * dx + dy * dy + dz * dz > LIGHT_FAR * LIGHT_FAR) return;
+        }
+    }
 
     // Estado actual (0 verde, 1 amarillo, 2 rojo) segun la orientacion del semaforo
     int type  = FindTrafficLightType(ent);
