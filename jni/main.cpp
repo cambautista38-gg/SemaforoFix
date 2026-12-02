@@ -8,7 +8,7 @@
 #include <android/log.h>
 
 #define TAG "SemaforosFix"
-MYMOD(net.copamor.gtasa, SemaforosFix, 1.0, user)
+MYMOD(net.copamor.semaforosfix, SemaforosFix, 1.0, user)
 
 // ---------------- Ajustes (cambialos y recompila) ----------------
 static const float LIGHT_SIZE   = 2.0f;    // tamano del brillo (mas grande = numero mayor)
