@@ -1,4 +1,4 @@
-// SemaforosFix 64 - (1) dibuja las luces roja/amarilla/verde de los semaforos de carros y (2) mejora la luz de los faroles
+// (VERSION SOLO SEMAFOROS, faroles apagados) SemaforosFix 64 - (1) dibuja las luces roja/amarilla/verde de los semaforos de carros y (2) mejora la luz de los faroles
 // de la calle: brillo mas grande + luz que llega al suelo. GTA SA Android 2.10 (arm64) con AML.
 #include <mod/amlmod.h>
 #include <stdint.h>
@@ -11,10 +11,10 @@
 MYMOD(net.copamor.gtasa, SemaforosFix, 1.0, user)
 
 // ---------------- Ajustes (cambialos y recompila) ----------------
-static const float LIGHT_SIZE   = 1.3f;    // tamano del brillo (mas grande = numero mayor)
+static const float LIGHT_SIZE   = 2.0f;    // tamano del brillo (mas grande = numero mayor)
 static const float LIGHT_FAR    = 120.0f;  // a que distancia se ve el brillo (metros)
 // Faroles de la calle (de noche)
-static const int   LAMPS_ENABLE        = 1;      // 1 = mejorar faroles, 0 = no tocar faroles
+static const int   LAMPS_ENABLE        = 0;      // 1 = mejorar faroles, 0 = no tocar faroles
 static const float LAMP_GLOW_SIZE      = 2.4f;   // brillo extra alrededor de la luz (mas grande = numero mayor)
 static const int   LAMP_GLOW_ALPHA     = 110;    // fuerza del brillo extra (0..255)
 static const float LAMP_LIGHT_RADIUS   = 13.0f;  // hasta donde llega la luz en el suelo (metros)
@@ -192,6 +192,8 @@ static void DisplayActualLight_hook(void* ent)
     if (!idsReady) ResolveIds();
 
     int16_t mid = *(int16_t*)((uint8_t*)ent + 0x32);
+    static int nCalls = 0;
+    if (nCalls < 12) { nCalls++; Log("DisplayActualLight llamado, modelo id=%d", (int)mid); }
     const ModelDef* md = nullptr;
     for (auto& m : MODELS) if (m.id == (int)mid) { md = &m; break; }
     if (!md) return;
@@ -199,6 +201,8 @@ static void DisplayActualLight_hook(void* ent)
     // Estado actual (0 verde, 1 amarillo, 2 rojo) segun la orientacion del semaforo
     int type  = FindTrafficLightType(ent);
     int state = (type == 1) ? LightForCars1() : LightForCars2();
+    static int nDraw = 0;
+    if (nDraw < 12) { nDraw++; Log("semaforo %s tipo=%d estado=%d", md->name, type, state); }
     if (state < 0 || state > 2) return;
 
     float f[12]; GetFrame(ent, f);
