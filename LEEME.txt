@@ -1,0 +1,16 @@
+SemaforosFix 64 - enciende las luces de los semaforos de carros (GTA SA Android 2.10 arm64 + AML)
+
+COMPILAR (igual que el de los chalecos, pero en un repositorio NUEVO):
+1. Crea un repositorio nuevo en GitHub, por ejemplo "Semaforos".
+2. Sube estos 3 archivos con su ruta (al subirlos escribe la ruta en el nombre):
+   - jni/main.cpp
+   - jni/Android.mk
+   - jni/Application.mk
+   - .github/workflows/build.yml
+3. Pestana Actions (Comportamiento) -> "Build SemaforosFix" -> descarga el artefacto "libSemaforosFix_64".
+4. Saca libSemaforosFix_64.so y ponlo en la carpeta mods.
+
+QUE HACE: en cada semaforo de carros dibuja el brillo verde, amarillo o rojo segun el estado
+que usa el juego (LightForCars1/2). Las posiciones salen de tu SALodLights.dat.
+Ajustes al inicio de jni/main.cpp: LIGHT_SIZE (tamano) y LIGHT_FAR (distancia).
+SI FALLA: mandame el error de Actions o el log.
